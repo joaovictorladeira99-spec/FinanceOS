@@ -1,0 +1,28 @@
+FINANCEOS PRO — PYTHON + SQLITE LOCAL (E VERCEL + NEON)
+=======================================================
+
+1. Extraia TODO o conteúdo deste ZIP para uma pasta no seu computador.
+2. Tenha Python 3.10 ou superior instalado.
+3. No Windows: abra iniciar_windows.bat (ou execute: python app.py).
+   No Linux/macOS: execute ./iniciar.sh (ou: python3 app.py).
+4. Abra no navegador: http://127.0.0.1:5080
+5. Clique em "Criar conta" no primeiro acesso para cadastrar seu usuário.
+
+BANCO DE DADOS LOCAL:
+- Salvo automaticamente em: data/financeos.db
+- Sem Supabase e sem necessidade de instalar pacotes (pip) no modo local.
+- Mantenha a janela do terminal aberta enquanto usa. Para encerrar: Ctrl+C.
+
+MIGRAÇÃO DOS DADOS DO INDEX.HTML ANTIGO:
+- No FinanceOS antigo, vá em Minha Conta > Configurações > Exportar (JSON).
+- No novo FinanceOS Pro, entre na sua conta e vá em Minha Conta > Configurações > Importar JSON.
+- O importador aceita automaticamente tanto o JSON antigo quanto o formato v2.
+
+PUBLICAÇÃO ONLINE (NEON + VERCEL):
+- Leia o arquivo README-NEON.md para configurar DATABASE_URL e FINANCEOS_SESSION_SECRET.
+
+RECURSOS ADICIONAIS:
+- Exportação Excel (.xlsx): gerada nativamente no servidor Python (sem dependência externa).
+- Impressão / PDF: use o botão "Imprimir / PDF" no Dashboard.
+- Backup .db e restauração offline: restore_db.py e reset_password.py.
+- PREVIA.html: demonstração visual estática (não salva alterações).

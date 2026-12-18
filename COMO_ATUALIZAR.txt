@@ -1,0 +1,37 @@
+FinanceOS Pro — Pagamento Mensal (Mercado Pago) + Painel do Dono (Pré-configurado)
+==================================================================================
+
+1. COMO INSTALAR
+   - Extraia este ZIP por cima da pasta atual do seu projeto FinanceOS Pro,
+     substituindo os arquivos antigos quando o Windows perguntar.
+   - Os arquivos que você já tem no PC (schema.sql, schema_postgres.sql,
+     templates/index.html, templates/print.html e eventual pasta static/)
+     continuam preservados intactos.
+
+2. LOGIN DO DONO (JÁ PRONTO PARA USAR)
+   Rode normalmente no terminal dentro da pasta do projeto:
+       python app.py
+
+   Depois abra http://127.0.0.1:5080 e faça login com:
+   - E-mail: joao_dono@gmail.com
+   - Senha:  123456
+
+   A conta já é criada automaticamente na primeira inicialização com acesso
+   vitalício ao sistema e ao Painel do Dono (http://127.0.0.1:5080/admin).
+
+   IMPORTANTE: Antes de colocar o site no ar para clientes reais, troque a
+   senha "123456" dentro do próprio perfil do sistema (a nova senha será
+   preservada sempre que o servidor reiniciar).
+
+3. VARIÁVEIS DE AMBIENTE NA VERCEL (QUANDO SUBIR PARA PRODUÇÃO)
+   - DATABASE_URL             -> String de conexão do Neon PostgreSQL
+   - FINANCEOS_VERCEL         -> 1
+   - FINANCEOS_SESSION_SECRET -> Chave aleatória com 32+ caracteres
+   - FINANCEOS_OWNER_EMAIL    -> joao_dono@gmail.com (opcional, já é o padrão)
+   - FINANCEOS_PUBLIC_URL     -> https://SEU-SITE.vercel.app
+   - MP_ACCESS_TOKEN          -> Access Token de produção do Mercado Pago (APP_USR-...)
+   - MP_WEBHOOK_SECRET        -> Chave secreta do webhook do Mercado Pago
+
+   URL do Webhook no painel do Mercado Pago:
+   https://SEU-SITE.vercel.app/api/webhooks/mercadopago
+   Eventos: subscription_preapproval, subscription_authorized_payment, payment

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assinatura — FinanceOS Pro</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b1120; color: #f8fafc; padding: 20px; }
+    .card { width: 100%; max-width: 430px; background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 28px; text-align: center; }
+    .tag { display: inline-block; background: #1e3a8a; color: #bfdbfe; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-bottom: 12px; }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; }
+    .price { font-size: 2.5rem; font-weight: 800; margin: 16px 0 4px; color: #10b981; }
+    .sub { color: #94a3b8; font-size: .9rem; }
+    ul { text-align: left; margin: 20px 0; padding-left: 18px; color: #cbd5e1; line-height: 1.8; font-size: .92rem; }
+    button { width: 100%; background: #3b82f6; color: #fff; border: 0; padding: 13px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .secondary { margin-top: 10px; background: #1e293b; }
+    .logout { margin-top: 10px; background: transparent; border: 1px solid #334155; color: #94a3b8; font-size: .88rem; padding: 10px; }
+    .msg { margin-top: 14px; font-size: .88rem; color: #fbbf24; }
+    .legal { margin-top: 16px; font-size: .75rem; color: #64748b; }
+    .legal a { color: #93c5fd; }
+    .notice { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: #1e293b; color: #cbd5e1; font-size: .86rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="tag" id="planName">Plano Mensal</div>
+    <h1>FinanceOS Pro</h1>
+    <div class="sub" id="userInfo">Carregando sua conta...</div>
+    <div class="price" id="planPrice">R$ 9,99</div>
+    <div class="sub">cobrado uma vez por mês • cancele quando quiser</div>
+    <ul>
+      <li>Controle completo de contas, bancos e categorias</li>
+      <li>Orçamentos, metas e regras automáticas</li>
+      <li>Planejamento financeiro com IA: prazos, aportes e plano de ação</li>
+      <li>Exportação para Excel e backup dos seus dados</li>
+    </ul>
+    <button id="btnPay" onclick="startCheckout()">Assinar agora com Mercado Pago</button>
+    <button class="secondary" onclick="syncStatus()">Já paguei — verificar acesso</button>
+    <button class="logout" id="btnBack" style="display:none;" onclick="window.location.href='/'">Voltar ao sistema</button>
+    <button class="logout" onclick="doLogout()">Sair desta conta</button>
+    <div class="msg" id="msg"></div>
+    <div class="legal">Ao assinar você concorda com os <a href="/termos" target="_blank" rel="noopener">Termos</a> e a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>. Garantia de 7 dias.</div>
+  </div>
+
+  <script>
+    let csrfToken = "";
+    const brl = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    async function init() {
+      const sRes = await fetch("/api/session", { credentials: "same-origin" });
+      const sess = await sRes.json();
+      csrfToken = sess.csrf || "";
+      if (!sess.user) {
+        window.location.href = "/";
+        return;
+      }
+      if (sess.user.hasAccess && (sess.user.isOwner || sess.user.subscriptionStatus === "active")) {
+        window.location.href = "/";
+        return;
+      }
+      document.getElementById("userInfo").textContent = `Conta: ${sess.user.email}`;
+      if (sess.user.hasAccess) {
+        document.getElementById("btnBack").style.display = "block";
+        const days = sess.user.accessDaysLeft;
+        const note = document.createElement("div");
+        note.className = "notice";
+        note.textContent = sess.user.subscriptionStatus === "trial"
+          ? `Seu teste grátis tem ${days} dia(s) restante(s). Assine agora para não perder o acesso.`
+          : `Sua assinatura foi cancelada, mas o acesso segue por mais ${days} dia(s).`;
+        document.querySelector(".sub").insertAdjacentElement("afterend", note);
+      } else if (sess.user.subscriptionStatus === "trial") {
+        document.getElementById("msg").textContent = "Seu teste grátis terminou. Assine para continuar de onde parou — seus dados estão guardados.";
+      }
+
+      const bRes = await fetch("/api/billing/status", { credentials: "same-origin" });
+      const b = await bRes.json();
+      document.getElementById("planName").textContent = b.plan.planName;
+      document.getElementById("planPrice").textContent = brl(b.plan.price);
+
+      if (new URLSearchParams(window.location.search).get("retorno") === "1") {
+        syncStatus();
+      }
+    }
+
+    async function startCheckout() {
+      const btn = document.getElementById("btnPay");
+      const msg = document.getElementById("msg");
+      btn.disabled = true;
+      msg.textContent = "Gerando link seguro de pagamento...";
+      try {
+        const res = await fetch("/api/billing/checkout", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+          body: "{}"
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Falha ao iniciar pagamento.");
+        window.location.href = data.checkoutUrl;
+      } catch (e) {
+        msg.textContent = e.message;
+        btn.disabled = false;
+      }
+    }
+
+    async function syncStatus() {
+      const msg = document.getElementById("msg");
+      msg.textContent = "Verificando pagamento...";
+      try {
+        const res = await fetch("/api/billing/sync", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+          body: "{}"
+        });
+        const data = await res.json();
+        if (data.hasAccess && data.status === "active") {
+          window.location.href = "/";
+        } else {
+          msg.textContent = "Pagamento ainda pendente. Se acabou de pagar, aguarde alguns segundos e clique novamente.";
+        }
+      } catch (e) {
+        msg.textContent = e.message;
+      }
+    }
+
+    async function doLogout() {
+      await fetch("/api/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+        body: "{}"
+      });
+      window.location.href = "/";
+    }
+
+    init();
+  </script>
+</body>
+</html>

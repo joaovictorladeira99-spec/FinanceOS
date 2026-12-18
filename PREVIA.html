@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prévia Visual — FinanceOS Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/base.css">
+    <link rel="stylesheet" href="static/css/components.css">
+</head>
+<body>
+    <div id="app-shell">
+        <aside class="sidebar">
+            <div>
+                <div class="brand"><div class="brand-logo"><i class="fa-solid fa-bolt"></i></div><span>FinanceOS</span></div>
+                <div class="nav-section-title">Menu Principal</div>
+                <ul class="nav-menu">
+                    <li class="nav-item"><a class="nav-link active"><i class="fa-solid fa-chart-pie"></i><span>Dashboard (Prévia)</span></a></li>
+                    <li class="nav-item"><a class="nav-link"><i class="fa-solid fa-wallet"></i><span>Movimentações</span></a></li>
+                    <li class="nav-item"><a class="nav-link"><i class="fa-solid fa-chart-line"></i><span>Orçamentos</span></a></li>
+                    <li class="nav-item"><a class="nav-link"><i class="fa-solid fa-piggy-bank"></i><span>Caixinhas / Metas</span></a></li>
+                    <li class="nav-item"><a class="nav-link"><i class="fa-solid fa-file-invoice-dollar"></i><span>Extratos Anexados</span></a></li>
+                    <li class="nav-item"><a class="nav-link"><i class="fa-solid fa-sliders"></i><span>Cadastros</span></a></li>
+                </ul>
+            </div>
+            <div class="user-profile">
+                <div class="user-avatar">FO</div>
+                <div class="user-info"><span class="user-name">Demonstração</span><span class="user-role">Somente Leitura</span></div>
+            </div>
+        </aside>
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>Prévia Visual — FinanceOS Pro</h1>
+                    <p>Demonstração estática. Para salvar dados de verdade, execute iniciar_windows.bat ou python3 app.py.</p>
+                </div>
+                <span class="sync-badge"><i class="fa-solid fa-eye"></i> Modo Prévia</span>
+            </header>
+            <div class="cards-grid">
+                <div class="card"><div class="card-info"><h4>Saldo Geral</h4><div class="amount">R$ 4.810,10</div><div class="trend up">Atualizado</div></div><div class="card-icon bg-indigo"><i class="fa-solid fa-wallet"></i></div></div>
+                <div class="card"><div class="card-info"><h4>Total Entradas</h4><div class="amount">R$ 6.700,00</div><div class="trend up">Receita</div></div><div class="card-icon bg-green"><i class="fa-solid fa-circle-arrow-down"></i></div></div>
+                <div class="card"><div class="card-info"><h4>Total Saídas</h4><div class="amount">R$ 1.889,90</div><div class="trend down">Despesas</div></div><div class="card-icon bg-rose"><i class="fa-solid fa-circle-arrow-up"></i></div></div>
+                <div class="card"><div class="card-info"><h4>Bancos Ativos</h4><div class="amount">3 Banco(s)</div><div class="trend up">Sincronizados</div></div><div class="card-icon bg-amber"><i class="fa-solid fa-building-columns"></i></div></div>
+            </div>
+            <div class="table-card">
+                <div class="chart-header"><h3>Movimentações de Exemplo</h3></div>
+                <table>
+                    <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Banco</th><th>Tipo</th><th>Valor</th></tr></thead>
+                    <tbody>
+                        <tr><td>10/09/2026</td><td>Compra Supermercado</td><td>Alimentação</td><td><span class="badge-bank">BRADESCO</span></td><td>Saída</td><td style="color:#e11d48;font-weight:700;">- R$ 350,00</td></tr>
+                        <tr><td>08/09/2026</td><td>Pix Recebido - Cliente</td><td>Outros</td><td><span class="badge-bank">PICPAY</span></td><td>Entrada</td><td style="color:#16a34a;font-weight:700;">+ R$ 1.200,00</td></tr>
+                        <tr><td>07/09/2026</td><td>Fatura Cartão Crédito</td><td>Fatura</td><td><span class="badge-bank">SANTANDER</span></td><td>Saída</td><td style="color:#e11d48;font-weight:700;">- R$ 1.450,00</td></tr>
+                        <tr><td>05/09/2026</td><td>Salário Mensal</td><td>Salário</td><td><span class="badge-bank">BRADESCO</span></td><td>Entrada</td><td style="color:#16a34a;font-weight:700;">+ R$ 5.500,00</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

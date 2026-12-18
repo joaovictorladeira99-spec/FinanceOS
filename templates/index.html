@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceOS Pro - Controle e Planejamento Financeiro com IA</title>
+    <meta name="description" content="FinanceOS Pro: controle financeiro completo com orçamentos, metas, extratos e um planejador com inteligência artificial para você alcançar seus objetivos.">
+    <meta name="theme-color" content="#6366f1">
+    <meta property="og:title" content="FinanceOS Pro - Controle e Planejamento Financeiro com IA">
+    <meta property="og:description" content="Organize suas finanças, defina metas e tenha um plano com IA para atingi-las.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M36 10 20 36h11l-3 18 16-26H33z' fill='white'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/components.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+</head>
+<body>
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-card">
+            <div class="brand">
+                <div class="brand-logo"><i class="fa-solid fa-bolt"></i></div>
+                <span>FinanceOS Pro</span>
+            </div>
+            <h2 id="auth-title">Entrar na sua conta</h2>
+            <p id="auth-subtitle">Controle financeiro completo com planejamento inteligente para alcançar seus objetivos.</p>
+            <div id="auth-error" class="auth-error" style="display:none;"></div>
+            <div id="auth-info" class="auth-info" style="display:none;"></div>
+            <div class="auth-field" id="auth-name-wrap" style="display:none;">
+                <label>Nome</label>
+                <input type="text" id="auth-name" placeholder="Seu nome completo" autocomplete="name">
+            </div>
+            <div class="auth-field" id="auth-email-wrap">
+                <label>E-mail</label>
+                <input type="email" id="auth-email" placeholder="voce@email.com" autocomplete="email">
+            </div>
+            <div class="auth-field" id="auth-password-wrap">
+                <label id="auth-password-label">Senha</label>
+                <input type="password" id="auth-password" placeholder="Mínimo 8 caracteres" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleAuthSubmit()">
+            </div>
+            <div class="auth-field auth-terms" id="auth-terms-wrap" style="display:none;">
+                <label><input type="checkbox" id="auth-terms"> Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</label>
+            </div>
+            <button class="btn-primary" style="width:100%; justify-content:center;" id="auth-submit-btn" onclick="handleAuthSubmit()">Entrar</button>
+            <p class="auth-toggle" id="auth-toggle-wrap">
+                <span id="auth-toggle-text">Ainda não tem conta?</span>
+                <a href="javascript:void(0)" onclick="toggleAuthMode()" id="auth-toggle-link">Criar conta</a>
+            </p>
+            <p class="auth-toggle" id="auth-forgot-wrap"><a href="javascript:void(0)" onclick="setAuthMode('forgot')">Esqueci minha senha</a></p>
+            <p class="auth-legal"><a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> &bull; <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a></p>
+        </div>
+    </div>
+
+    <div id="app-shell" style="display:none;">
+        <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+        <aside class="sidebar" id="sidebar">
+            <div>
+                <div class="brand">
+                    <div class="brand-logo"><i class="fa-solid fa-bolt"></i></div>
+                    <span>FinanceOS</span>
+                </div>
+                <div class="nav-section-title">Menu Principal</div>
+                <ul class="nav-menu">
+                    <li class="nav-item"><a class="nav-link active" data-tab="boas-vindas" onclick="switchTab('boas-vindas', this)"><i class="fa-solid fa-house"></i><span>Boas-Vindas</span></a></li>
+                    <li class="nav-item"><a class="nav-link" data-tab="dashboard" onclick="switchTab('dashboard', this)"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></a></li>
+                    <li class="nav-item"><a class="nav-link" data-tab="bancos" onclick="switchTab('bancos', this)"><i class="fa-solid fa-wallet"></i><span>Movimentações</span></a></li>
+                    <li class="nav-item"><a class="nav-link" data-tab="orcamentos" onclick="switchTab('orcamentos', this)"><i class="fa-solid fa-chart-line"></i><span>Orçamentos</span></a></li>
+                    <li class="nav-item"><a class="nav-link" data-tab="caixinhas" onclick="switchTab('caixinhas', this)"><i class="fa-solid fa-piggy-bank"></i><span>Caixinhas / Metas</span></a></li>
+                    <li class="nav-item"><a class="nav-link" data-tab="planejamento" onclick="switchTab('planejamento', this)"><i class="fa-solid fa-compass-drafting"></i><span>Planejamento</span><span class="nav-ai-badge">IA</span></a></li>
+                    <li class="nav-item"><a class="nav-link" data-tab="extratos" onclick="switchTab('extratos', this)"><i class="fa-solid fa-file-invoice-dollar"></i><span>Extratos Anexados</span></a></li>
+                    <li class="nav-item"><a class="nav-link" data-tab="config-cadastros" onclick="switchTab('config-cadastros', this)"><i class="fa-solid fa-sliders"></i><span>Cadastros</span></a></li>
+                </ul>
+                <div class="trial-notice" id="trial-notice" style="display:none;"></div>
+            </div>
+            <div class="user-profile" onclick="openAccountModal('perfil')">
+                <div class="user-avatar" id="sidebar-avatar">FO</div>
+                <div class="user-info" style="flex:1;">
+                    <span class="user-name" id="sidebar-username">Usuário</span>
+                    <span class="user-role" id="sidebar-userrole">Conta Premium</span>
+                </div>
+                <div class="account-gear" onclick="event.stopPropagation(); openAccountModal('config')" title="Configurações"><i class="fa-solid fa-gear"></i></div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <button class="menu-toggle-btn" id="menu-toggle-btn" title="Abrir menu" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+                <div class="header-title">
+                    <h1 id="page-title">Boas-Vindas</h1>
+                    <p id="page-subtitle">Resumo de recursos e visão inicial do sistema.</p>
+                </div>
+                <div class="header-actions">
+                    <span class="sync-badge" id="sync-mode-badge"><i class="fa-solid fa-database"></i> SQLite local</span>
+                    <button class="btn-icon" title="Ocultar/Exibir Valores" onclick="toggleHideValues()"><i class="fa-solid fa-eye" id="toggle-eye-icon"></i></button>
+                    <div class="search-bar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="global-search" placeholder="Buscar movimentação..." onkeyup="filterGlobalSearch()">
+                    </div>
+                    <button class="btn-primary" onclick="openModal()"><i class="fa-solid fa-plus"></i> Novo Lançamento</button>
+                </div>
+            </header>
+
+            <section id="tab-boas-vindas" class="tab-content active">
+                <div class="onboarding-card" id="onboarding-card" style="display:none;">
+                    <div class="onboarding-head">
+                        <h3><i class="fa-solid fa-rocket"></i> Comece em 3 passos</h3>
+                        <p>Sua conta está vazia — configure o básico e deixe a IA montar o seu plano.</p>
+                    </div>
+                    <div class="onboarding-steps">
+                        <button type="button" class="onboarding-step" id="onb-step-tx" onclick="openModal()"><span class="onb-num">1</span><div><strong>Registre suas movimentações</strong><small>Entradas e saídas do mês</small></div></button>
+                        <button type="button" class="onboarding-step" id="onb-step-goal" onclick="openGoalModal()"><span class="onb-num">2</span><div><strong>Crie sua primeira meta</strong><small>Reserva, viagem, carro...</small></div></button>
+                        <button type="button" class="onboarding-step" id="onb-step-plan" onclick="switchTabById('planejamento')"><span class="onb-num">3</span><div><strong>Gere seu plano com IA</strong><small>Prazos, aportes e ações</small></div></button>
+                    </div>
+                </div>
+                <div class="welcome-hero">
+                    <div class="welcome-hero-date" id="welcome-date">-</div>
+                    <h2 class="welcome-hero-title" id="welcome-greeting">Bem-vindo de volta!</h2>
+                    <p class="welcome-hero-sub">Aqui está um resumo rápido das principais áreas do sistema para você navegar facilmente.</p>
+                    <div class="cards-grid" style="margin-bottom: 0;">
+                        <div class="card"><div class="card-info"><h4>Saldo do Mês</h4><div class="amount" id="welcome-stat-saldo">R$ 0,00</div></div><div class="card-icon bg-indigo"><i class="fa-solid fa-wallet"></i></div></div>
+                        <div class="card"><div class="card-info"><h4>Contas Ativas</h4><div class="amount" id="welcome-stat-bancos">0 Bancos</div></div><div class="card-icon bg-amber"><i class="fa-solid fa-building-columns"></i></div></div>
+                        <div class="card"><div class="card-info"><h4>Metas em Andamento</h4><div class="amount" id="welcome-stat-metas">0 Metas</div></div><div class="card-icon bg-green"><i class="fa-solid fa-piggy-bank"></i></div></div>
+                    </div>
+                </div>
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 16px;">Resumo das Funcionalidades</h3>
+                <div class="summary-grid">
+                    <div class="summary-card"><div><div class="summary-card-header"><div class="summary-card-icon bg-indigo"><i class="fa-solid fa-chart-pie"></i></div><div class="summary-card-title">Dashboard Geral</div></div><p class="summary-card-desc" style="margin-top: 12px;">Visualização consolidada de saldos, fluxo de caixa mensal, gráficos de distribuição por categoria e histórico filtrável por período.</p></div><button class="btn-summary-link" onclick="switchTabById('dashboard')">Acessar Dashboard <i class="fa-solid fa-arrow-right"></i></button></div>
+                    <div class="summary-card"><div><div class="summary-card-header"><div class="summary-card-icon bg-green"><i class="fa-solid fa-wallet"></i></div><div class="summary-card-title">Movimentações Bancárias</div></div><p class="summary-card-desc" style="margin-top: 12px;">Gestão individual de entradas e saídas por conta bancária. Filtre por datas, valores, descrição, categoria e edite rapidamente.</p></div><button class="btn-summary-link" onclick="switchTabById('bancos')">Ver Movimentações <i class="fa-solid fa-arrow-right"></i></button></div>
+                    <div class="summary-card"><div><div class="summary-card-header"><div class="summary-card-icon bg-rose"><i class="fa-solid fa-chart-line"></i></div><div class="summary-card-title">Orçamentos</div></div><p class="summary-card-desc" style="margin-top: 12px;">Definição de tetos de gastos máximos por categoria com barra de progresso em tempo real para controle de limites.</p></div><button class="btn-summary-link" onclick="switchTabById('orcamentos')">Gerenciar Orçamentos <i class="fa-solid fa-arrow-right"></i></button></div>
+                    <div class="summary-card"><div><div class="summary-card-header"><div class="summary-card-icon bg-amber"><i class="fa-solid fa-piggy-bank"></i></div><div class="summary-card-title">Caixinhas / Metas</div></div><p class="summary-card-desc" style="margin-top: 12px;">Criação e acompanhamento de objetivos financeiros com atualização rápida do valor acumulado e progresso visual.</p></div><button class="btn-summary-link" onclick="switchTabById('caixinhas')">Minhas Metas <i class="fa-solid fa-arrow-right"></i></button></div>
+                    <div class="summary-card"><div><div class="summary-card-header"><div class="summary-card-icon bg-indigo"><i class="fa-solid fa-wand-magic-sparkles"></i></div><div class="summary-card-title">Planejamento Financeiro (IA)</div></div><p class="summary-card-desc" style="margin-top: 12px;">Traça planos inteligentes com projeção de juros compostos, prazos por objetivo, plano de ação e consultor IA interativo.</p></div><button class="btn-summary-link" onclick="switchTabById('planejamento')">Abrir Planejamento <i class="fa-solid fa-arrow-right"></i></button></div>
+                    <div class="summary-card"><div><div class="summary-card-header"><div class="summary-card-icon bg-indigo"><i class="fa-solid fa-file-invoice-dollar"></i></div><div class="summary-card-title">Extratos Anexados</div></div><p class="summary-card-desc" style="margin-top: 12px;">Importação, conversão inteligente de PDFs com regras automáticas e exportação nativa em planilhas Excel (.xlsx).</p></div><button class="btn-summary-link" onclick="switchTabById('extratos')">Ver Extratos <i class="fa-solid fa-arrow-right"></i></button></div>
+                    <div class="summary-card"><div><div class="summary-card-header"><div class="summary-card-icon bg-green"><i class="fa-solid fa-sliders"></i></div><div class="summary-card-title">Cadastros e Regras</div></div><p class="summary-card-desc" style="margin-top: 12px;">Personalização das suas contas bancárias, categorias financeiras e palavras-chave de categorização inteligente.</p></div><button class="btn-summary-link" onclick="switchTabById('config-cadastros')">Gerenciar Cadastros <i class="fa-solid fa-arrow-right"></i></button></div>
+                </div>
+            </section>
+
+            <section id="tab-dashboard" class="tab-content">
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <span class="filter-label"><i class="fa-solid fa-filter"></i> Filtrar Período:</span>
+                        <select id="filter-month" class="filter-select" onchange="updateDashboard(); renderBudgets();">
+                            <option value="all">Todos os Meses</option>
+                            <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option>
+                            <option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option>
+                            <option value="6">Julho</option><option value="7">Agosto</option><option value="8" selected>Setembro</option>
+                            <option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+                        </select>
+                        <select id="filter-year" class="filter-select" onchange="updateDashboard(); renderBudgets();"><option value="all">Todos os Anos</option></select>
+                    </div>
+                    <div class="filter-group">
+                        <button class="btn-secondary" onclick="openPrintReport()"><i class="fa-solid fa-print"></i> Imprimir / PDF</button>
+                        <button class="btn-secondary" onclick="exportDashboardExcel()"><i class="fa-solid fa-file-excel"></i> Exportar Excel</button>
+                    </div>
+                </div>
+                <div class="cards-grid">
+                    <div class="card"><div class="card-info"><h4>Saldo Geral</h4><div class="amount" id="card-saldo-total">R$ 0,00</div><div class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> Atualizado</div></div><div class="card-icon bg-indigo"><i class="fa-solid fa-wallet"></i></div></div>
+                    <div class="card"><div class="card-info"><h4>Total Entradas</h4><div class="amount" id="card-entradas">R$ 0,00</div><div class="trend up"><i class="fa-solid fa-arrow-up"></i> Receita</div></div><div class="card-icon bg-green"><i class="fa-solid fa-circle-arrow-down"></i></div></div>
+                    <div class="card"><div class="card-info"><h4>Total Saídas</h4><div class="amount" id="card-saidas">R$ 0,00</div><div class="trend down"><i class="fa-solid fa-arrow-down"></i> Despesas</div></div><div class="card-icon bg-rose"><i class="fa-solid fa-circle-arrow-up"></i></div></div>
+                    <div class="card"><div class="card-info"><h4>Bancos Ativos</h4><div class="amount" id="card-bancos-count">0 Bancos</div><div class="trend up"><i class="fa-solid fa-check"></i> Sincronizados</div></div><div class="card-icon bg-amber"><i class="fa-solid fa-building-columns"></i></div></div>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Distribuição</h3>
+                            <div class="chart-controls">
+                                <select id="circle-view-mode" class="select-sm" onchange="updateCircleChart()"><option value="bank">Por Banco</option><option value="type">Por Tipo (Entrada/Saída)</option><option value="category">Por Categoria</option></select>
+                                <select id="circle-chart-type" class="select-sm" onchange="updateCircleChart()"><option value="doughnut">Rosca</option><option value="pie">Pizza</option><option value="polarArea">Polar</option></select>
+                            </div>
+                        </div>
+                        <div class="chart-container"><canvas id="circleChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Fluxo Financeiro</h3>
+                            <div class="chart-controls">
+                                <select id="flow-chart-type" class="select-sm" onchange="updateFlowChart()"><option value="line-smooth">Linhas Suaves</option><option value="bar">Barras</option><option value="area">Área Preenchida</option></select>
+                            </div>
+                        </div>
+                        <div class="chart-container"><canvas id="flowChart"></canvas></div>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <div class="chart-header"><h3>Movimentações do Período Filtrado</h3></div>
+                    <table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Banco</th><th>Tipo</th><th>Valor</th></tr></thead><tbody id="recent-table-body"></tbody></table>
+                </div>
+            </section>
+
+            <section id="tab-bancos" class="tab-content">
+                <div class="bank-tabs-wrapper">
+                    <div class="bank-tabs" id="dynamic-bank-tabs"></div>
+                    <button class="btn-primary" onclick="openModal()"><i class="fa-solid fa-plus"></i> Adicionar neste Banco</button>
+                </div>
+                <div class="table-card">
+                    <div class="chart-header">
+                        <h3 id="bank-table-title">Histórico de Lançamentos</h3>
+                        <button class="btn-clear-filters" onclick="clearBankFilters()"><i class="fa-solid fa-filter-circle-xmark"></i> Limpar Filtros</button>
+                    </div>
+                    <div class="column-filters-grid">
+                        <div class="filter-field"><label>Data</label><div class="date-range"><input type="date" id="bf-date-start" class="filter-input" onchange="renderBankHistory()"><input type="date" id="bf-date-end" class="filter-input" onchange="renderBankHistory()"></div></div>
+                        <div class="filter-field"><label>Descrição</label><input type="text" id="bf-desc" class="filter-input" placeholder="Buscar descrição..." onkeyup="renderBankHistory()"></div>
+                        <div class="filter-field"><label>Categoria</label><select id="bf-category" class="filter-input" onchange="renderBankHistory()"><option value="all">Todas</option></select></div>
+                        <div class="filter-field"><label>Tipo</label><select id="bf-type" class="filter-input" onchange="renderBankHistory()"><option value="all">Todos</option><option value="Entrada">Entrada</option><option value="Saída">Saída</option></select></div>
+                        <div class="filter-field"><label>Valor (R$)</label><div class="value-range"><input type="number" step="0.01" id="bf-value-min" class="filter-input" placeholder="Mín." onkeyup="renderBankHistory()"><input type="number" step="0.01" id="bf-value-max" class="filter-input" placeholder="Máx." onkeyup="renderBankHistory()"></div></div>
+                        <div class="filter-field"><label>&nbsp;</label><span style="font-size:12px; color:var(--text-muted); font-weight:600;" id="bf-results-count"></span></div>
+                    </div>
+                    <table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th>Ações</th></tr></thead><tbody id="bank-history-body"></tbody></table>
+                </div>
+            </section>
+
+            <section id="tab-orcamentos" class="tab-content">
+                <div class="table-card">
+                    <div class="chart-header"><h3>Definição de Limites e Orçamentos por Categoria</h3></div>
+                    <form id="form-budget" style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
+                        <select id="budget-category-select" class="filter-select" style="flex:1;" required></select>
+                        <input type="number" step="0.01" min="0.01" id="budget-amount-input" class="filter-input" placeholder="Limite Máximo (R$)" style="flex:1;" required>
+                        <button type="submit" class="btn-primary">Salvar Teto</button>
+                    </form>
+                    <table><thead><tr><th>Categoria</th><th>Limite Definido</th><th>Gasto Atual</th><th>Progresso</th><th>Ações</th></tr></thead><tbody id="budgets-table-body"></tbody></table>
+                </div>
+            </section>
+
+            <section id="tab-caixinhas" class="tab-content">
+                <div class="table-card">
+                    <div class="chart-header">
+                        <h3>Minhas Caixinhas e Objetivos</h3>
+                        <button class="btn-primary" onclick="openGoalModal()"><i class="fa-solid fa-plus"></i> Nova Meta</button>
+                    </div>
+                    <div class="goals-grid" id="goals-container"></div>
+                </div>
+            </section>
+
+            <section id="tab-planejamento" class="tab-content">
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-info">
+                            <h4>Saúde Financeira</h4>
+                            <div class="amount" id="plan-kpi-score">--/100</div>
+                            <div class="trend up" id="plan-kpi-health-label">Calculando...</div>
+                        </div>
+                        <div class="card-icon bg-indigo" id="plan-kpi-health-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-info">
+                            <h4>Aporte Mensal</h4>
+                            <div class="amount" id="plan-kpi-savings">R$ 0,00</div>
+                            <div class="trend up" id="plan-kpi-rate">0% da renda</div>
+                        </div>
+                        <div class="card-icon bg-green"><i class="fa-solid fa-seedling"></i></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-info">
+                            <h4>Falta para Metas</h4>
+                            <div class="amount" id="plan-kpi-remaining">R$ 0,00</div>
+                            <div class="trend up" id="plan-kpi-overall-pct">0% concluído</div>
+                        </div>
+                        <div class="card-icon bg-amber"><i class="fa-solid fa-bullseye"></i></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-info">
+                            <h4>Previsão Total</h4>
+                            <div class="amount" id="plan-kpi-eta">--</div>
+                            <div class="trend up" id="plan-kpi-boost">Simulação ativa</div>
+                        </div>
+                        <div class="card-icon bg-rose"><i class="fa-solid fa-rocket"></i></div>
+                    </div>
+                </div>
+
+                <div class="planner-ai-banner">
+                    <div class="planner-ai-banner-main">
+                        <div class="planner-ai-avatar"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <div class="planner-ai-text">
+                            <div class="planner-ai-head">
+                                <h3>Diagnóstico do Consultor IA</h3>
+                                <span class="ai-provider-pill" id="plan-ai-provider-badge"><i class="fa-solid fa-microchip"></i> IA Financeira Local</span>
+                            </div>
+                            <p id="plan-ai-diagnosis">Analisando suas movimentações, orçamentos e objetivos...</p>
+                        </div>
+                    </div>
+                    <div class="planner-ai-actions">
+                        <button type="button" class="btn-primary" id="btn-generate-ai-plan" onclick="generateAIPlan()">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar Plano com IA
+                        </button>
+                    </div>
+                </div>
+
+                <div class="planner-top-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3><i class="fa-solid fa-sliders" style="color:var(--primary); margin-right:6px;"></i> Configurar Estratégia</h3>
+                            <button type="button" class="btn-secondary btn-sm-inline" onclick="fillSuggestedSavings()" title="Preencher com sua sobra média mensal">
+                                <i class="fa-solid fa-calculator"></i> Usar Sobra Média
+                            </button>
+                        </div>
+                        <form id="form-planner-settings" class="planner-settings-form">
+                            <div class="planner-field-row">
+                                <div class="form-group">
+                                    <label for="plan-income-input">Renda Mensal Ref. (R$) <span class="field-hint">(0 = automático)</span></label>
+                                    <input type="number" step="0.01" min="0" id="plan-income-input" placeholder="0.00">
+                                </div>
+                                <div class="form-group">
+                                    <label for="plan-savings-input">Aporte Mensal Planejado (R$)</label>
+                                    <input type="number" step="0.01" min="0" id="plan-savings-input" placeholder="0.00">
+                                </div>
+                            </div>
+                            <div class="planner-field-row">
+                                <div class="form-group">
+                                    <label for="plan-yield-input">Rendimento Estimado (% a.a.)</label>
+                                    <input type="number" step="0.1" min="0" max="60" id="plan-yield-input" value="10">
+                                    <div class="yield-presets">
+                                        <button type="button" onclick="setYieldPreset(0)">0%</button>
+                                        <button type="button" onclick="setYieldPreset(6)">6% Poup.</button>
+                                        <button type="button" onclick="setYieldPreset(10.5)">10,5% CDI</button>
+                                        <button type="button" onclick="setYieldPreset(12)">12% Cart.</button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="plan-horizon-input">Horizonte do Gráfico</label>
+                                    <select id="plan-horizon-input">
+                                        <option value="12">12 meses (1 ano)</option>
+                                        <option value="24" selected>24 meses (2 anos)</option>
+                                        <option value="36">36 meses (3 anos)</option>
+                                        <option value="48">48 meses (4 anos)</option>
+                                        <option value="60">60 meses (5 anos)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="plan-strategy-input">Estratégia de Distribuição entre Metas</label>
+                                <select id="plan-strategy-input">
+                                    <option value="balanced">Equilibrado — proporcional ao valor restante</option>
+                                    <option value="priority">Por Prioridade — foca nas metas de Alta prioridade</option>
+                                    <option value="snowball">Bola de Neve — conclui a menor meta primeiro</option>
+                                    <option value="custom">Personalizado — defina o aporte por meta abaixo</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">
+                                <i class="fa-solid fa-floppy-disk"></i> Salvar Estratégia e Recalcular
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <div>
+                                <h3>Projeção de Evolução das Metas</h3>
+                                <p class="planner-sub-caption" id="plan-projection-caption">Comparativo entre seu ritmo atual e o cenário otimizado pela IA.</p>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="height: 245px;"><canvas id="plannerProjectionChart"></canvas></div>
+                        <div class="rule-503020-box">
+                            <div class="rule-503020-head">
+                                <span><i class="fa-solid fa-scale-balanced"></i> Termômetro Regra 50 / 30 / 20</span>
+                                <span id="plan-rule-summary" class="rule-summary-text">-</span>
+                            </div>
+                            <div class="rule-bar-track">
+                                <div class="rule-seg essential" id="rule-bar-essential" style="width:0%"></div>
+                                <div class="rule-seg lifestyle" id="rule-bar-lifestyle" style="width:0%"></div>
+                                <div class="rule-seg savings" id="rule-bar-savings" style="width:0%"></div>
+                            </div>
+                            <div class="rule-legend">
+                                <span><i class="dot essential"></i> Essenciais (ideal 50%): <strong id="rule-val-essential">0%</strong></span>
+                                <span><i class="dot lifestyle"></i> Estilo de vida (ideal 30%): <strong id="rule-val-lifestyle">0%</strong></span>
+                                <span><i class="dot savings"></i> Poupança (ideal 20%+): <strong id="rule-val-savings">0%</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="chart-header">
+                        <div>
+                            <h3>Cronograma por Objetivo</h3>
+                            <p class="planner-sub-caption">Defina prioridade e prazo para cada meta — o plano calcula o aporte e a data prevista automaticamente.</p>
+                        </div>
+                        <button type="button" class="btn-primary" onclick="openGoalModal()"><i class="fa-solid fa-plus"></i> Nova Meta</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Objetivo</th>
+                                <th>Progresso</th>
+                                <th>Prioridade</th>
+                                <th>Prazo Desejado</th>
+                                <th>Aporte / Mês</th>
+                                <th>Previsão</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="planner-goals-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="planner-bottom-grid">
+                    <div class="table-card" style="margin-bottom:0;">
+                        <div class="chart-header">
+                            <div>
+                                <h3><i class="fa-solid fa-list-check" style="color:var(--primary); margin-right:6px;"></i> Plano de Ação</h3>
+                                <p class="planner-sub-caption" id="plan-tasks-counter">0 de 0 ações concluídas</p>
+                            </div>
+                            <button type="button" class="btn-secondary btn-sm-inline" onclick="generateAIPlan()">
+                                <i class="fa-solid fa-rotate"></i> Gerar com IA
+                            </button>
+                        </div>
+                        <form id="form-plan-task" class="plan-task-form">
+                            <input type="text" id="plan-task-title" class="filter-input" placeholder="Ex: Reduzir delivery em 20%..." required style="flex:2; min-width:160px;">
+                            <select id="plan-task-category" class="filter-select" style="flex:1; min-width:120px;">
+                                <option value="Corte de Gastos">Corte de Gastos</option>
+                                <option value="Aporte">Aporte</option>
+                                <option value="Reserva">Reserva</option>
+                                <option value="Meta">Meta</option>
+                                <option value="Renda">Renda</option>
+                                <option value="Ação">Ação</option>
+                            </select>
+                            <input type="number" step="0.01" min="0" id="plan-task-impact" class="filter-input" placeholder="Impacto R$/mês" style="width:125px;">
+                            <button type="submit" class="btn-primary" title="Adicionar ação"><i class="fa-solid fa-plus"></i></button>
+                        </form>
+                        <ul id="plan-tasks-list" class="plan-tasks-list"></ul>
+                    </div>
+
+                    <div class="table-card planner-chat-card" style="margin-bottom:0;">
+                        <div class="chart-header" style="margin-bottom:12px;">
+                            <div>
+                                <h3><i class="fa-solid fa-robot" style="color:var(--primary); margin-right:6px;"></i> Consultor Financeiro IA</h3>
+                                <p class="planner-sub-caption">Tire dúvidas, simule aportes e peça recomendações sobre seus números reais.</p>
+                            </div>
+                        </div>
+                        <div class="planner-chips">
+                            <button type="button" class="planner-chip" onclick="askPlannerQuick('Como atingir minhas metas mais rápido?')">Como atingir metas mais rápido?</button>
+                            <button type="button" class="planner-chip" onclick="askPlannerQuick('Onde posso economizar este mês?')">Onde economizar?</button>
+                            <button type="button" class="planner-chip" onclick="askPlannerQuick('Avalie minha regra 50/30/20')">Regra 50/30/20</button>
+                            <button type="button" class="planner-chip" onclick="askPlannerQuick('Simule guardar R$ 300 a mais por mês')">Simular +R$ 300/mês</button>
+                            <button type="button" class="planner-chip" onclick="askPlannerQuick('Como montar minha reserva de emergência?')">Reserva de emergência</button>
+                        </div>
+                        <div class="planner-chat-messages" id="planner-chat-messages"></div>
+                        <form id="form-planner-chat" class="planner-chat-form">
+                            <input type="text" id="planner-chat-input" class="filter-input" placeholder="Pergunte algo sobre suas metas ou finanças..." autocomplete="off" required>
+                            <button type="submit" class="btn-primary" id="planner-chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-extratos" class="tab-content">
+                <div class="upload-card" onclick="document.getElementById('file-upload').click()">
+                    <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                    <h3>Clique para Anexar ou Converter Extrato (PDF, OFX, CSV)</h3>
+                    <p style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">Regras inteligentes serão aplicadas na conversão para Excel!</p>
+                    <input type="file" id="file-upload" accept=".pdf,.ofx,.csv" style="display: none;" onchange="handleFileUpload(this)">
+                </div>
+                <div class="table-card">
+                    <div class="chart-header">
+                        <h3>Extratos Armazenados</h3>
+                        <button class="btn-primary" onclick="exportAllExtratosExcel()"><i class="fa-solid fa-file-excel"></i> Exportar Lista em Excel</button>
+                    </div>
+                    <table><thead><tr><th>Mês / Ano</th><th>Banco</th><th>Nome do Arquivo</th><th>Data Envio</th><th>Ações</th></tr></thead><tbody id="extratos-table-body"></tbody></table>
+                </div>
+            </section>
+
+            <section id="tab-config-cadastros" class="tab-content">
+                <div class="cadastros-grid">
+                    <div class="table-card">
+                        <div class="chart-header"><div><h3>Bancos / Contas</h3><p style="font-size:12px; color:var(--text-muted); font-weight:500; margin-top:2px;">Gerencie as contas bancárias usadas nos lançamentos.</p></div></div>
+                        <form id="form-add-bank" class="cadastro-form"><input type="text" id="new-bank-input" class="filter-input" placeholder="Ex: Nubank, Itaú, Caixa..." required><button type="submit" class="btn-primary btn-cadastro"><i class="fa-solid fa-building-columns"></i> Novo Banco</button></form>
+                        <ul id="banks-list" class="cadastro-list"></ul>
+                    </div>
+                    <div class="table-card">
+                        <div class="chart-header"><div><h3>Categorias Personalizadas</h3><p style="font-size:12px; color:var(--text-muted); font-weight:500; margin-top:2px;">Organize seus lançamentos por tipo de gasto ou receita.</p></div></div>
+                        <form id="form-add-category" class="cadastro-form"><input type="text" id="new-category-input" class="filter-input" placeholder="Ex: Educação, Lazer, Investimentos..." required><button type="submit" class="btn-primary btn-cadastro"><i class="fa-solid fa-tags"></i> Nova Categoria</button></form>
+                        <ul id="categories-list" class="cadastro-list"></ul>
+                    </div>
+                    <div class="table-card">
+                        <div class="chart-header"><div><h3>Regras Inteligentes (PDF)</h3><p style="font-size:12px; color:var(--text-muted); font-weight:500; margin-top:2px;">Categoriza automaticamente descrições na importação.</p></div></div>
+                        <form id="form-add-rule" class="cadastro-form"><input type="text" id="new-rule-keyword" class="filter-input" placeholder="Palavra-chave (ex: ifood, uber)..." required><select id="new-rule-category" class="filter-select" required></select><button type="submit" class="btn-primary btn-cadastro"><i class="fa-solid fa-wand-magic-sparkles"></i> Nova Regra</button></form>
+                        <ul id="rules-list" class="cadastro-list"></ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div class="modal-overlay" id="modal-transaction">
+            <div class="modal">
+                <div class="modal-header"><h3 id="modal-transaction-title">Novo Lançamento</h3><button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div>
+                <form id="transaction-form">
+                    <input type="hidden" id="modal-edit-id">
+                    <div class="form-group"><label>Banco</label><select id="modal-bank" required></select></div>
+                    <div class="form-group"><label>Descrição</label><input type="text" id="modal-desc" placeholder="Ex: Supermercado, Pix..." required></div>
+                    <div class="form-group"><label>Categoria</label><select id="modal-category" required></select></div>
+                    <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.01" min="0.01" id="modal-value" placeholder="0.00" required></div>
+                    <div class="form-group"><label>Tipo</label><select id="modal-type"><option value="Entrada">Entrada (Receita)</option><option value="Saída">Saída (Gasto)</option></select></div>
+                    <div class="form-group"><label>Data</label><input type="date" id="modal-date" required></div>
+                    <div id="modal-recurrence-box" style="border-top:1px solid var(--border-color); padding-top:12px; margin-top:12px;">
+                        <div class="form-group"><label>Tipo de Recorrência / Parcelamento</label><select id="modal-recurrence-type" onchange="toggleRecurrenceFields()"><option value="single">Único</option><option value="installment">Parcelado</option><option value="fixed">Fixa Mensal (Recorrente)</option></select></div>
+                        <div id="recurrence-installment-group" class="form-group" style="display:none;"><label>Número de Parcelas</label><input type="number" id="modal-installments-count" min="2" max="72" value="2"></div>
+                        <div id="recurrence-fixed-group" class="form-group" style="display:none;"><label>Repetir por quantos meses?</label><input type="number" id="modal-fixed-months" min="2" max="60" value="12"></div>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">Salvar Lançamento</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modal-goal">
+            <div class="modal">
+                <div class="modal-header"><h3 id="modal-goal-title">Nova Meta / Caixinha</h3><button class="modal-close" onclick="closeGoalModal()"><i class="fa-solid fa-xmark"></i></button></div>
+                <form id="goal-form">
+                    <input type="hidden" id="goal-edit-id">
+                    <div class="form-group"><label>Nome do Objetivo</label><input type="text" id="goal-title" placeholder="Ex: Reserva de Emergência" required></div>
+                    <div class="form-group"><label>Valor Objetivo (R$)</label><input type="number" step="0.01" min="0.01" id="goal-target" placeholder="10000.00" required></div>
+                    <div class="form-group"><label>Valor Atual Acumulado (R$)</label><input type="number" step="0.01" min="0" id="goal-current" placeholder="0.00" value="0" required></div>
+                    <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Salvar Caixinha</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modal-account">
+            <div class="modal">
+                <div class="modal-header"><h3>Minha Conta</h3><button class="modal-close" onclick="closeAccountModal()"><i class="fa-solid fa-xmark"></i></button></div>
+                <div class="account-tabs">
+                    <button class="account-tab-btn active" id="account-tab-btn-perfil" onclick="switchAccountTab('perfil')">Perfil</button>
+                    <button class="account-tab-btn" id="account-tab-btn-assinatura" onclick="switchAccountTab('assinatura')">Assinatura</button>
+                    <button class="account-tab-btn" id="account-tab-btn-config" onclick="switchAccountTab('config')">Configurações</button>
+                </div>
+                <div class="account-panel active" id="account-panel-perfil">
+                    <div class="avatar-preview" id="account-avatar-preview">FO</div>
+                    <div class="form-group"><label>Nome</label><input type="text" id="profile-name-input" placeholder="Seu nome"></div>
+                    <div class="form-group"><label>Tipo de Conta</label><select id="profile-role-input"><option value="Conta Premium">Conta Premium</option><option value="Conta Gratuita">Conta Gratuita</option><option value="Conta Empresarial">Conta Empresarial</option></select></div>
+                    <div class="form-group"><label>E-mail</label><input type="email" id="profile-email-input" placeholder="voce@email.com"></div>
+                    <button class="btn-primary" style="width:100%; justify-content:center;" onclick="saveProfile()">Salvar Perfil</button>
+                    <div style="border-top:1px solid var(--border-color); margin-top:20px; padding-top:16px;">
+                        <h4 style="font-size:14px; margin-bottom:12px;">Alterar Senha</h4>
+                        <div class="form-group"><label>Senha Atual</label><input type="password" id="profile-current-password" placeholder="Senha atual"></div>
+                        <div class="form-group"><label>Nova Senha</label><input type="password" id="profile-new-password" placeholder="Mínimo 8 caracteres"></div>
+                        <button class="btn-secondary" style="width:100%; justify-content:center;" onclick="changePassword()">Atualizar Senha</button>
+                    </div>
+                </div>
+                <div class="account-panel" id="account-panel-assinatura">
+                    <div class="subscription-box" id="subscription-box">Carregando...</div>
+                    <div id="subscription-actions" style="display:flex; flex-direction:column; gap:10px; margin-top:16px;"></div>
+                    <p class="subscription-legal">Cancele quando quiser, sem multa. Veja os <a href="/termos" target="_blank" rel="noopener">Termos</a> e a <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a>.</p>
+                </div>
+                <div class="account-panel" id="account-panel-config">
+                    <div class="toggle-row">
+                        <div><div class="toggle-label">Modo Escuro</div><div class="toggle-desc">Ativa o tema escuro em todo o sistema</div></div>
+                        <label class="switch"><input type="checkbox" id="config-dark-mode" onchange="toggleDarkMode(this.checked)"><span class="switch-slider"></span></label>
+                    </div>
+                    <div class="form-group" style="margin-top:16px;">
+                        <label>Backup e Restauração de Dados (JSON — aceita backup do FinanceOS antigo)</label>
+                        <div style="display:flex; gap:10px; margin-top:6px;">
+                            <button class="btn-primary" style="flex:1; justify-content:center;" onclick="exportBackupJSON()"><i class="fa-solid fa-download"></i> Exportar JSON</button>
+                            <button class="btn-primary" style="flex:1; justify-content:center; background-color: var(--text-muted);" onclick="document.getElementById('import-json-file').click()"><i class="fa-solid fa-upload"></i> Importar JSON</button>
+                            <input type="file" id="import-json-file" accept=".json" style="display:none;" onchange="importBackupJSON(this)">
+                        </div>
+                    </div>
+                    <div class="form-group" id="sqlite-backup-wrap">
+                        <label>Backup Completo do Banco SQLite (.db)</label>
+                        <button class="btn-secondary" style="width:100%; justify-content:center;" onclick="downloadSqliteBackup()"><i class="fa-solid fa-database"></i> Baixar Arquivo .db</button>
+                    </div>
+                    <button class="btn-primary" style="width:100%; justify-content:center; background-color: var(--text-muted); margin-bottom: 10px;" onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket"></i> Sair da Conta</button>
+                    <button class="danger-zone-btn" onclick="resetAllData()"><i class="fa-solid fa-trash"></i> Apagar meus dados e carregar exemplo</button>
+                    <button class="danger-zone-btn" onclick="toggleDeleteAccountBox()"><i class="fa-solid fa-user-slash"></i> Excluir minha conta definitivamente</button>
+                    <div id="delete-account-box" class="delete-account-box" style="display:none;">
+                        <p>Esta ação apaga <strong>todos os seus dados</strong> de forma permanente e cancela a cobrança recorrente. Não há como desfazer. Dica: exporte o backup JSON antes.</p>
+                        <input type="password" id="delete-account-password" class="filter-input" placeholder="Digite sua senha para confirmar" autocomplete="current-password">
+                        <button type="button" class="danger-zone-btn danger-solid" onclick="confirmDeleteAccount()">Confirmar exclusão da conta</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="/static/js/state.js"></script>
+    <script src="/static/js/format.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/navigation.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script src="/static/js/transactions.js"></script>
+    <script src="/static/js/budgets.js"></script>
+    <script src="/static/js/goals.js"></script>
+    <script src="/static/js/planner.js"></script>
+    <script src="/static/js/extratos.js"></script>
+    <script src="/static/js/cadastros.js"></script>
+    <script src="/static/js/account.js"></script>
+    <script src="/static/js/init.js"></script>
+</body>
+</html>

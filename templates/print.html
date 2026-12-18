@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório Financeiro — FinanceOS Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/print.css">
+</head>
+<body>
+    <div class="print-actions">
+        <button onclick="window.print()">Imprimir / Salvar PDF</button>
+        <button class="ghost" onclick="window.close()">Fechar</button>
+    </div>
+    <div class="print-header">
+        <div>
+            <h1>FinanceOS Pro — Relatório Financeiro</h1>
+            <div id="print-period-label" style="font-size:13px; color:#475569; margin-top:4px;"></div>
+        </div>
+        <div class="print-meta" id="print-meta"></div>
+    </div>
+    <div class="print-kpis">
+        <div class="print-kpi"><span>Total Entradas</span><strong id="p-entradas" class="pos">R$ 0,00</strong></div>
+        <div class="print-kpi"><span>Total Saídas</span><strong id="p-saidas" class="neg">R$ 0,00</strong></div>
+        <div class="print-kpi"><span>Saldo Líquido</span><strong id="p-saldo">R$ 0,00</strong></div>
+    </div>
+    <table>
+        <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Banco</th><th>Tipo</th><th class="num">Valor (R$)</th></tr></thead>
+        <tbody id="print-table-body"></tbody>
+    </table>
+    <script src="/static/js/print.js"></script>
+</body>
+</html>
